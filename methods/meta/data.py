@@ -1,5 +1,5 @@
-# Corpus and TextPairDataset as far as SELMA and OSST use them in avlib, filled
-# from common.iter_cases so every method sees the same cases in the same order.
+# Corpus objects for SELMA and OSST, filled from common.iter_cases so every
+# method sees the same cases in the same order.
 from dataclasses import dataclass, field
 from pathlib import Path
 

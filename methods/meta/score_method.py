@@ -25,7 +25,7 @@ def eer_threshold(scores, labels):
 
 class ScoreMethod(AVMethod):
     """Scores each pair and thresholds at the EER of the training scores, unless
-    a threshold was given. Interface of avlib, so SELMA and OSST run unchanged."""
+    a threshold was given."""
 
     def __init__(self, name):
         super().__init__(name)

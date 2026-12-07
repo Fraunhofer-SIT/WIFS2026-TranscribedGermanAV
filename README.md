@@ -5,7 +5,7 @@ Eight authorship verification methods on German YouTube transcripts, with and wi
 - Feature and language model based: COAV, FeVec, DV, StyloSpeaker, LambdaG
 - LLM based, without fine-tuning: PromptAV, SELMA, OSST
 
-SETTINGS.md gives the settings of every method, the German adaptations and the differences to the original implementations and to avlib.
+SETTINGS.md gives the settings of every method, the German adaptations and the differences to the original implementations.
 
 ## Install
 

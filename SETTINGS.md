@@ -13,7 +13,7 @@
 Oren Halvani, Christian Winter and Lukas Graner. On the Usefulness of Compression Models for Authorship Verification. ARES 2017.
 
 - A PPM model is built on the known document. The cost of compressing the questioned document under it is the distance.
-- Order 5, variant d, exclusion off, distance cbc, symmetric. The implementation and AV-Suite default to order 7.
+- Order 5, variant d, exclusion off, distance cbc, symmetric. The implementation defaults to order 7.
 - No German adaptation needed, the method works on characters.
 
 ## FEVEC-DE
@@ -50,7 +50,7 @@ Cristina Aggazzotti and Elizabeth Allyn Smith. A Stylometric Analysis of Speaker
 Andrea Nini, Oren Halvani, Lukas Graner, Sophie Titze, Valerio Gherardi and Shunichi Ishihara. Grammar as a Behavioral Biometric: Using Cognitively Motivated Grammar Models for Authorship Verification. Humanities and Social Sciences Communications 2026. LambdaG 0.1.1, MIT, https://pypi.org/project/LambdaG/
 
 - Kneser-Ney language models over the token sequences as given, words in the original condition and POSNoise output in the posnoised condition. The score is the likelihood ratio of the known author model against reference models.
-- The language model comes from the package unchanged. The scoring class copies `lambdag.lambdag.LambdaGMethod` and adds a process pool and `fit_predict`. The log ratio is summed in base 2, avlib uses base 10 like the R implementation. This only scales the score.
+- The language model comes from the package unchanged. The scoring class copies `lambdag.lambdag.LambdaGMethod` and adds a process pool and `fit_predict`. The log ratio is summed in base 2, the R implementation uses base 10. This only scales the score.
 - Order 10, discount 0.75, lowercasing and sentence splitting on, 100 reference sentences per pair drawn from the other authors of the corpus. Calibration by class-balanced logistic regression, threshold 0.5. Stochastic through the reference sampling.
 - With a fixed seed, serial and parallel runs differ, the serial path shares one generator. The reported runs were unseeded.
 
@@ -64,7 +64,7 @@ Chia-Yu Hung, Zhiqiang Hu, Yujia Hu and Roy Ka-Wei Lee. Who Wrote it and Why? Pr
 - Threshold at the EER among the scores that occur. The interpolated EER falls between two coarse score values and acts like the higher one.
 - Model: an open-weight chat model behind an OpenAI-compatible server instead of gpt-3.5-turbo, set with `PROMPTAV_API_BASE`. Hidden thinking is off. With thinking on or 1024 new tokens, answers ended before the score. The local backend loads gemma-3-12b-it with vLLM.
 - German: German prompt with the same structure and variables and localized examples.
-- Stochastic through the served model, which is not deterministic at temperature 0. Few-shot was not usable in a first test.
+- Stochastic through the served model, which is not deterministic at temperature 0.
 
 ## SELMA
 
@@ -83,15 +83,3 @@ Pablo Miralles-González, Javier Huertas-Tato, Alejandro Martín and David Camac
 - German: the neutralizer writes German.
 - Stochastic through the sampling of the neutralizer, `--seed` fixes it.
 - The neutralizer alone has 23 GB of weights.
-
-## Comparison with avlib
-
-AV-Suite runs the methods of avlib. State of the avlib master branch on 4 December 2026:
-
-- COAV: identical distances on random texts with orders 4, 5 and 7. AV-Suite uses order 7.
-- FeVec: identical features. avlib tunes alpha with 1 instead of 15 iterations and fixes the validation split at seed 42.
-- DV: identical German features. avlib tunes C by cross-validation and counts a document once per case it occurs in.
-- StyloSpeaker: identical.
-- LambdaG: same procedure, base 10 instead of 2. avlib defaults to seed 42.
-- PromptAV: same prompts, parser and threshold, restructured. SELMA and OSST: unchanged.
-- EER threshold: identical.

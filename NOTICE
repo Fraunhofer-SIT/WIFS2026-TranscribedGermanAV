@@ -26,9 +26,7 @@ from LambdaG 0.1.1 (MIT), extended by an optional process pool and by
 `fit_predict`. The Kneser-Ney language model is imported from the package
 unchanged. https://pypi.org/project/LambdaG/#files
 
-**methods/coav**, **methods/meta** and **methods/promptav** derive from avlib, an internal library that is not public.
-
-**methods/selma** and **methods/osst** are taken over from avlib unchanged apart from the import paths and the corpus interface. OSST ports the reference implementation https://github.com/pablomiralles22/OSST (Miralles-González et al.), with its prompts and score equations.
+**methods/osst** ports the reference implementation https://github.com/pablomiralles22/OSST (Miralles-González et al.) with its prompts and score equations.
 
 **methods/stylospeaker** keeps the feature functions of
 https://github.com/caggazzotti/styloSpeaker as close to verbatim as the German

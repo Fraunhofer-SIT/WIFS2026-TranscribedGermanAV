@@ -12,6 +12,5 @@ ignore = [
 ]
 
 [lint.per-file-ignores]
-# SELMA and OSST stay as in avlib.
 "methods/osst/*" = ["I"]
 "methods/selma/*" = ["I"]
