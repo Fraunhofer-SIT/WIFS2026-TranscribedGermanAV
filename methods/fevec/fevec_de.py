@@ -6,9 +6,7 @@ n-grams, special characters, length statistics and vocabulary richness are
 unchanged.
 """
 
-import numpy as np
 from sklearn.pipeline import FeatureUnion
-from sklearn.preprocessing import StandardScaler
 
 from methods.fevec.custom_transformers import (
     CustomFreqTransformer,

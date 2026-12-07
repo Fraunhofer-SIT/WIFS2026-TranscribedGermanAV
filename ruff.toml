@@ -1,0 +1,17 @@
+target-version = "py310"
+line-length = 100
+
+[lint]
+select = ["E", "W", "F", "I"]
+ignore = [
+    "E501",
+    # Upstream feature code of FeVec and StyloSpeaker stays verbatim.
+    "E721",
+    "E722",
+    "E741",
+]
+
+[lint.per-file-ignores]
+# SELMA and OSST stay as in avlib.
+"methods/osst/*" = ["I"]
+"methods/selma/*" = ["I"]

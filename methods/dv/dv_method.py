@@ -9,11 +9,11 @@ format and the AVMethod interface.
 from typing import Any, Dict
 
 import numpy as np
-from sklearn.linear_model import LogisticRegression
 
 # methods/dv/__init__.py puts the vendored source root on sys.path.
 from feature_extraction.author_vectorizer import FeatureExtractor
 from model.pair_classification import PairSAVClassifier
+from sklearn.linear_model import LogisticRegression
 
 from common import AVMethod, calc_metrics, read_corpus
 

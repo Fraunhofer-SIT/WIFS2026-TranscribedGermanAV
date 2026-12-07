@@ -2,15 +2,14 @@
 # Models and corpora that pip does not install. Run once after pip install.
 set -euo pipefail
 
-# de_core_news_lg for FeVec, sm for StyloSpeaker, RSP, CSS and DV. FeVec tags
-# and parses with the large model, a smaller one changes its features.
+# de_core_news_lg for FeVec, sm for StyloSpeaker and DV. FeVec tags and parses
+# with the large model, a smaller one changes its features.
 python -m spacy download de_core_news_lg   # 3.7.0 for the reported runs
 python -m spacy download de_core_news_sm   # 3.7.0
 
-# Only needed for --lang en: en_core_web_lg for RSP, en_core_web_sm for CSS and DV.
+# Only needed for --lang en: en_core_web_sm for FeVec and DV.
 if [ "${WITH_ENGLISH:-0}" = "1" ]; then
     python -m spacy download en_core_web_sm  # 3.7.1
-    python -m spacy download en_core_web_lg  # 3.7.1
 fi
 
 python - <<'EOF'

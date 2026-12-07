@@ -3,20 +3,12 @@
 Third party code and models used by this repository. Every method traces back to
 a publication, see `SETTINGS.md` for the citation and the settings.
 
-## Vendored source
+## External source
 
-**methods/dv/external/diff-vectors** is a partial copy of
-https://github.com/AlexMoreo/diff-vectors (Corbara, Moreo and Sebastiani).
-Six of the 28 Python files are included, byte for byte unchanged:
-`feature_extraction/author_vectorizer.py`, `model/pair_classification.py`,
-`model/pair_generator.py`, `utils/calibration.py`, `utils/common.py`,
-`utils/lightweight_random_indexing.py`. The remaining files are dataset
-fetchers, plotting and LaTeX table generators that this repository does not
-import, and they were removed. Nothing was modified. The German adaptation
+**methods/dv/external/diff-vectors** is not part of this repository. DV imports
+https://github.com/AlexMoreo/diff-vectors (Corbara, Moreo and Sebastiani,
+GPL-2.0), which the user clones there, see README. The German adaptation
 subclasses the upstream FeatureExtractor rather than editing it.
-
-**diff-vectors is licensed GPL-2.0.** Distributing it here makes this a combined
-work under section 2 of that license.
 
 **analysis/art3** is created by `analysis/port_art.py` and is not part of
 this repository. The script downloads `art.py`, `confusionmatrix.py` and
@@ -34,8 +26,9 @@ from LambdaG 0.1.1 (MIT), extended by an optional process pool and by
 `fit_predict`. The Kneser-Ney language model is imported from the package
 unchanged. https://pypi.org/project/LambdaG/#files
 
-**methods/coav**, **methods/mlsr**, **methods/mstyledistance** and
-**methods/meta** derive from an internal implementation that is not public.
+**methods/coav**, **methods/meta** and **methods/promptav** derive from avlib, an internal library that is not public.
+
+**methods/selma** and **methods/osst** are taken over from avlib unchanged apart from the import paths and the corpus interface. OSST ports the reference implementation https://github.com/pablomiralles22/OSST (Miralles-González et al.), with its prompts and score equations.
 
 **methods/stylospeaker** keeps the feature functions of
 https://github.com/caggazzotti/styloSpeaker as close to verbatim as the German
@@ -43,10 +36,6 @@ adaptation allows. Four of them are identical. License: GPL v3.
 
 **methods/fevec** keeps the feature functions of the original implementation as
 close to verbatim as the German adaptation allows. License: Apache-2. Original source: https://github.com/janithnw/pan2021_authorship_verification.
-
-**methods/rsp** and **methods/css** are reimplementations from their papers, not
-forks. RSP shares no function with https://github.com/peterzeng/rsp, which
-carries no license. CSS has no public implementation.
 
 ## Resources
 
@@ -63,13 +52,13 @@ resource lists of the original implementations.
 Downloaded at runtime, not part of this repository. What is distributed here is
 the model name, not the weights.
 
-- `deepset/gbert-large`, `deepset/gbert-base`
-- `Blablablab/multilingual-style-representation` (Kim, Zhang and Jurgens). The
-  model card names no license, and neither does their code repository, which this
-  repository does not use.
-- `StyleDistance/mstyledistance` (Qiu et al., MIT)
-- `rrivera1849/LUAR-MUD`, for `--lang en` only
-- spaCy `de_core_news_sm`, `en_core_web_sm`, `en_core_web_lg`
+- `intfloat/e5-mistral-7b-instruct` for SELMA (MIT)
+- `google/gemma-3-4b-pt` and `google/gemma-3-12b-it` for OSST, and
+  `google/gemma-3-12b-it` for PromptAV with `backend="local"` (Gemma terms of
+  use, gated on Hugging Face)
+- PromptAV with the default backend uses whatever model the configured server
+  serves
+- spaCy `de_core_news_lg`, `de_core_news_sm`, `en_core_web_sm`
 
 ## Masking
 

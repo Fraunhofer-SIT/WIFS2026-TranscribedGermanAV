@@ -48,7 +48,7 @@ class StyloSpeaker(AVMethod):
         super().__init__(name=name)
         self.lang = lang
         self.seed = seed
-        # The original compares concatenation, difference and product; the
+        # The original compares concatenation, difference and product. The
         # absolute difference reaches the best AUC there and is reported.
         self.feat_combos = feat_combos
         self.spacy_model = spacy_model or ("en_core_web_sm" if lang == "en" else "de_core_news_sm")

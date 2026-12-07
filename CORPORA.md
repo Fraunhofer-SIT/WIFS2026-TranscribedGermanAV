@@ -10,7 +10,8 @@ expects and how the corpora behind the paper were built.
         unknown <author> - <video id>.txt
 
 - `<masking>` is `original` or `posnoised`
-- `<topic>` is `diy`, `finance` or `math`
+- `<topic>` is `dyi` (do it yourself), `finanzen` (finance) or `lehr-mathe`
+  (math tutorials)
 - `<split>` is `train` or `test`
 - `<case>` is `[Y] <author> vs. <author>` or `[N] <author> vs. <other author>`
 

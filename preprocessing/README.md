@@ -28,14 +28,17 @@ missing space after punctuation is inserted, repeated whitespace is collapsed,
 and the first letter is capitalized.
 
 **Fillers.** Removed on word boundaries, case-insensitively: aehm, aehs, aeh,
-oehm, oeh, ehm, hmm, hm, mhm, mmh, mm, mh.
+oehm, oeh, ehm, hmm, hm, mhm, mmh, mm, mh. "mm" directly after a number is the
+unit millimetre and stays.
 
 ### 2. trim.py: mechanical cleaning and shared phrase trimming
 
     python trim.py prepared --out trimmed
 
-**Foreign characters.** Anything outside Latin letters, digits, whitespace and
-common punctuation is dropped.
+**Foreign characters.** Anything outside Latin letters, digits, whitespace,
+common punctuation and the signs that carry meaning in the transcripts (°, ²,
+³, §, µ and Greek letters) is dropped. In practice this removes the Cyrillic,
+Chinese, Korean and Thai fragments that the recognizer hallucinates.
 
 **Whisper loops.** When the recognizer gets stuck it repeats the same word
 sequence. Immediate repetitions collapse to one instance: from 3 repetitions for

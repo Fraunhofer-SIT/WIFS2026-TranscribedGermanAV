@@ -14,7 +14,7 @@ import statistics as st
 from collections import defaultdict
 from pathlib import Path
 
-ALIAS = {"dvbinde": "dv", "fevecde": "fevec", "multilingualstylerepresentation": "mlsr"}
+ALIAS = {"dvbinde": "dv", "fevecde": "fevec"}
 
 
 def norm(name):

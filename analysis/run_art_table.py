@@ -1,4 +1,4 @@
-"""Approximate randomization tests on per-case predictions written by patched_run.py.
+"""Approximate randomization tests on the per-case predictions written by run.py.
 
 The test itself is the unmodified logic of art3/art.py (Van Asch, v3.0.3,
 ported to Python 3). Paired comparisons on one test set use art.main(),
@@ -216,7 +216,7 @@ def mode_folds(args, data):
 
 
 def mode_sizes(args):
-    """Groups are training fractions; strata are the split indices shared by all fractions."""
+    """Groups are training fractions, strata the split indices shared by all fractions."""
     groups = defaultdict(dict)
     for spec in args.inputs:
         frac, path = spec.split("=", 1)

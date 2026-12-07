@@ -1,74 +1,66 @@
 # Authorship Verification on German YouTube Transcripts
 
-Ten authorship verification methods, evaluated on German YouTube transcripts with
-and without POSNoise masking. This is the code behind the paper under review.
+Eight authorship verification methods on German YouTube transcripts, with and without POSNoise masking.
 
-`SETTINGS.md` documents the configuration of every method, the German
-adaptations and the deviations from the original implementations.
+- Feature and language model based: COAV, FeVec, DV, StyloSpeaker, LambdaG
+- LLM based, without fine-tuning: PromptAV, SELMA, OSST
+
+SETTINGS.md gives the settings of every method, the German adaptations and the differences to the original implementations and to avlib.
 
 ## Install
 
     pip install -r requirements.txt
-    ./setup_models.sh                  # spaCy models and NLTK data
-    WITH_ENGLISH=1 ./setup_models.sh   # additionally for --lang en
+    ./setup_models.sh
+    WITH_ENGLISH=1 ./setup_models.sh
 
-DV wraps an implementation that is not shipped here, see NOTICE. It is only
-needed for `--methods dv`:
+The second call is only needed for `--lang en`. DV needs the upstream implementation, see NOTICE.
 
-    git clone https://github.com/AlexMoreo/diff-vectors \
-        methods/dv/external/diff-vectors
+    git clone https://github.com/AlexMoreo/diff-vectors methods/dv/external/diff-vectors
+
+SELMA and OSST need a GPU. PromptAV sends its prompts to an OpenAI-compatible server such as vLLM, by default at http://localhost:8000/v1.
+
+    export PROMPTAV_API_BASE=http://<server>:8000/v1
+    export HF_TOKEN=<token>
+
+The token is needed for the gated Gemma models of OSST.
 
 ## Run
 
-    python run.py                                                  # all ten methods
-    python run.py --methods coav,lambdag --topics math
-    python run.py --methods css --masking posnoised --runs 3
+    python run.py
+    python run.py --methods coav,lambdag --topics lehr-mathe
+    python run.py --methods osst --masking posnoised --runs 3
 
-The defaults reproduce what the paper reports: German, both masking conditions,
-three runs, no fixed seed. Results are appended to `results/train_runs.csv` and
-`results/test_runs.csv`, one row per run. Selecting the median run is left to the
-caller, see `SETTINGS.md`.
+Flags and defaults:
 
-| flag | default |
-|---|---|
-| `--corpora` | `corpora` |
-| `--results` | `results` |
-| `--methods` | all of coav, siambert, fevec, dv, css, mlsr, mstyledistance, stylospeaker, rsp, lambdag. Also available: rsp_lora |
-| `--masking` | `original,posnoised` |
-| `--topics` | all |
-| `--lang` | `de`, `en` selects the English variant where a method has one |
-| `--runs` | 3, ignored for the deterministic methods |
-| `--seed` | unset |
+- `--corpora corpora` with `<masking>/<topic>/{train,test}` below
+- `--results results`
+- `--methods all`
+- `--masking original,posnoised`
+- `--topics all`
+- `--lang de`, `en` selects the English variant where a method has one
+- `--runs 3`, deterministic methods run once
+- `--seed` unset, so repeated runs are independent
 
+Output, appended on every run:
+
+- `train_runs.csv`, `test_runs.csv` with the metrics per method, corpus and run
+- `predictions.csv` with label, decision and score per case
+- `explanations.csv` with the answer of PromptAV per case
 
 ## Robustness analyses
 
-`analysis/` holds the scripts behind the confidence intervals, repeated
-splits, cross-domain runs and significance tests of the paper. The approximate
-randomization test is the implementation of Van Asch used by the PAN 2014
-authorship verification overview. It is not part of this repository;
-`analysis/port_art.py` fetches the three files from
-https://github.com/mikekestemont/ruzicka, verifies their checksums and applies
-the Python 3 port in `analysis/art3.patch`.
+The scripts in `analysis` compute confidence intervals, repeated splits, cross-domain runs and significance tests from `predictions.csv`. The approximate randomization test is the implementation of Van Asch used in the PAN 2014 overview. `analysis/port_art.py` fetches it from https://github.com/mikekestemont/ruzicka, checks the checksums and applies the Python 3 port in `analysis/art3.patch`.
 
     python analysis/port_art.py
-
-`patched_run.py` is a drop-in replacement for `run.py` that also writes
-`predictions.csv` with one row per case (topic, masking, model, run, split,
-pair, y_true, y_pred, score). The corpus builders write symbolic links in the
-`run.py` layout. The analyses of the paper were produced as follows, with
-`<corpora>` the structured corpus tree of `CORPORA.md`.
-
     A=analysis
     python $A/make_cv_folds.py --src <corpora> --dst corpora_cv --seeds 42,43,44,45,46 --train-frac 0.4
     python $A/make_cross_domain.py --src <corpora> --dst corpora_cross
-    python $A/patched_run.py --corpora corpora       --results results_main  --methods all --runs 1
-    python $A/patched_run.py --corpora corpora_cv    --results results_cv    --methods all --runs 1
-    python $A/patched_run.py --corpora corpora_cross --results results_cross --methods all --runs 1
-
+    python run.py --corpora corpora       --results results_main  --runs 1
+    python run.py --corpora corpora_cv    --results results_cv    --runs 1
+    python run.py --corpora corpora_cross --results results_cross --runs 1
     python $A/bootstrap_ci.py --predictions results_main/predictions.csv --out bootstrap_ci.csv --B 1000 --seed 1
     for base in dyi finanzen lehr-mathe; do for mask in original posnoised; do
-      for m in COAV CSS DV-Bin-DE FeVec-DE LambdaG MStyleDistance MultilingualStyleRepresentation RSP SiamBERT StyloSpeaker; do
+      for m in COAV FeVec-DE DV-Bin-DE StyloSpeaker LambdaG PromptAV SELMA OSST; do
         python $A/run_art_table.py --predictions results_cv/predictions.csv --mode folds \
             --base $base --model "$m" --masking $mask --r 1000 --seed 7 --out art_splits
       done
@@ -80,37 +72,18 @@ pair, y_true, y_pred, score). The corpus builders write symbolic links in the
     python $A/summarize_splits.py --test-runs results_cv/test_runs.csv --art-dir art_splits --out splits_summary
     python $A/make_cross_table.py --cross results_cross/test_runs.csv --main results_main/test_runs.csv --out cross_table
 
-Splits follow the construction of the published corpora: the speakers of a
-domain are shuffled with a fixed seed, one ring over the shuffled order defines
-the N-cases, and the train/test split cuts that order at 40 % of the speakers,
-so one N-case per side contains a document of a speaker from the other side.
-`--seeds 42 --train-frac 0.4` reproduces the published split. `--seed` fixes
-the shuffles of the test, `--r` their number, and `--exact-threshold` the
-number of differing predictions up to which the paired test enumerates all
-sign assignments (20 in the original, 10 keeps the all-method comparisons
-fast). Significance marks follow PAN 2014: `***` p < 0.001, `**` p < 0.01,
-`*` p < 0.05, `=` otherwise.
+- Splits follow the published corpora. The speakers of a domain are shuffled with a fixed seed, one ring over this order defines the N cases, and the split cuts the order at 40 % of the speakers. One N case per side therefore holds a document of a speaker from the other side.
+- `--seeds 42 --train-frac 0.4` reproduces the published split.
+- `--seed` fixes the shuffles of the test and `--r` their number.
+- `--exact-threshold` is the number of differing predictions up to which the paired test enumerates all sign assignments. The original uses 20, 10 keeps the comparison of all methods fast.
+- Significance marks as in PAN 2014: `***` p < 0.001, `**` p < 0.01, `*` p < 0.05, `=` otherwise.
 
-Add to the "Layout" section:
+## Tests
 
-    analysis/           robustness analyses and significance tests
+    python -m pytest tests
 
-Add to .gitignore:
-
-    analysis/art3/
+No GPU, network or model download is needed. The LLM methods run against a fake engine.
 
 ## Corpora
 
-Not part of this repository. `CORPORA.md` describes the layout and how the
-corpora behind the paper were composed, `preprocessing/` documents the steps and
-ships the scripts for the publishable ones.
-
-## Layout
-
-    run.py              entry point
-    common.py           AVMethod, corpus reading, metrics
-    methods/            one directory per method, plus meta/ for the shared base
-    preprocessing/      raw transcript to corpus
-    SETTINGS.md         settings, adaptations, deviations
-    CORPORA.md          corpus layout and composition
-    NOTICE              third party code and licenses
+Not part of this repository. CORPORA.md describes layout and composition, `preprocessing` the steps from raw transcript to corpus.

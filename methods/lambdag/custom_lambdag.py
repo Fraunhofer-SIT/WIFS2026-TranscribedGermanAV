@@ -9,10 +9,9 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from typing import Any, Iterable, Optional
 
 import numpy as np
+from lambdag.language_models.kneser_ney import KneserNeyLanguageModel, LanguageModel
 from sklearn.linear_model import LogisticRegression
 from tqdm.auto import tqdm
-
-from lambdag.language_models.kneser_ney import KneserNeyLanguageModel, LanguageModel
 
 
 def _lambdag_worker(task: dict) -> tuple[int, float]:

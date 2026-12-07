@@ -17,8 +17,7 @@ from pathlib import Path
 DOMS = [("dyi", "$\\mathcal{C}_{\\mathrm{DIY}}$"), ("finanzen", "$\\mathcal{C}_{\\mathrm{Finance}}$"),
         ("lehr-mathe", "$\\mathcal{C}_{\\mathrm{Math}}$")]
 NAMES = {"coav": "COAV", "lambdag": "LambdaG", "fevec": "FeVecDiff", "stylospeaker": "StyloSpeaker",
-         "mlsr": "MLSR", "rsp": "RSP", "siambert": "SiamBERT", "css": "CSS", "dv": "DV",
-         "mstyledistance": "MStyleDistance"}
+         "dv": "DV", "promptav": "PromptAV", "selma": "SELMA", "osst": "OSST"}
 ORDER = list(NAMES)
 
 

@@ -1,5 +1,5 @@
-"""German DV-Bin. The vendored upstream is left untouched; the FeatureExtractor
-is subclassed at the four language bound places: word tokenization, function
+"""German DV-Bin. The upstream stays untouched, the FeatureExtractor is
+subclassed at the four language bound places: word tokenization, function
 words, sentence splitting and POS tagging. Character and word n-grams, the
 length distributions, tf-idf, the chi-square selection and the pair classifier
 stay as they are.

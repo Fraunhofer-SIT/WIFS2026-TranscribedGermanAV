@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Data and outputs, never committed
+corpora*/
+results*/
+art_*/
+splits_summary*
+cross_table*
+bootstrap_ci.csv
+
+# Fetched by analysis/port_art.py and setup steps
+analysis/art3/
+methods/dv/external/

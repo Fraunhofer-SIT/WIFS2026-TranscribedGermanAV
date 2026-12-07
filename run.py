@@ -1,13 +1,4 @@
-"""Run authorship verification methods over the corpora and write per-run metrics.
-
-Expected layout below --corpora:
-
-    <masking>/<topic>/train/
-    <masking>/<topic>/test/
-
-Each split holds one folder per verification case, named
-"<known author> vs. <unknown author>", containing a known and an unknown text.
-"""
+"""Runs authorship verification methods on <corpora>/<masking>/<topic>/{train,test}."""
 
 import argparse
 import csv
@@ -15,25 +6,11 @@ import sys
 import traceback
 from pathlib import Path
 
-from common import create_truth_file
-from methods import DETERMINISTIC, EXTRA, MAIN, build
+from common import case_names, create_truth_file
+from methods import DETERMINISTIC, MAIN, build
 
-CSV_COLUMNS = [
-    "topic",
-    "masking",
-    "model",
-    "run",
-    "acc",
-    "auc",
-    "f1",
-    "prec",
-    "rec",
-    "tp",
-    "fn",
-    "fp",
-    "tn",
-    "N",
-]
+RUN_COLUMNS = ["topic", "masking", "model", "run", "acc", "auc", "f1", "prec", "rec", "tp", "fn", "fp", "tn", "N"]
+CASE_COLUMNS = ["topic", "masking", "model", "run", "split", "pair", "y_true", "y_pred", "score"]
 
 
 def find_corpora(root, maskings, topics):
@@ -57,19 +34,32 @@ def find_corpora(root, maskings, topics):
     return corpora
 
 
-def save_row(row, path):
+def append_csv(rows, columns, path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    row = {k: round(v, 4) if isinstance(v, float) else v for k, v in row.items()}
-    write_header = not path.exists()
+    new = not path.exists()
     with open(path, "a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS, extrasaction="ignore")
-        if write_header:
+        writer = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")
+        if new:
             writer.writeheader()
-        writer.writerow(row)
+        writer.writerows(rows)
+
+
+def save(metrics, split_path, context, results):
+    # All methods read cases in the order of case_names.
+    split = context["split"]
+    append_csv([{k: round(v, 4) if isinstance(v, float) else v for k, v in dict(metrics, **context).items()}],
+               RUN_COLUMNS, results / f"{split}_runs.csv")
+    names = case_names(split_path)
+    context = dict(context, model=metrics["model"])
+    append_csv([dict(context, pair=n, y_true=int(t), y_pred=int(p), score=float(s))
+                for n, t, p, s in zip(names, metrics["labels"], metrics["preds"], metrics["scores"])],
+               CASE_COLUMNS, results / "predictions.csv")
+    if metrics.get("explanations"):
+        append_csv([dict(context, pair=n, explanation=e) for n, e in zip(names, metrics["explanations"])],
+                   CASE_COLUMNS[:6] + ["explanation"], results / "explanations.csv")
 
 
 def free_gpu(model):
-    """Release the GPU between methods, which matters on a shared card."""
     try:
         import gc
 
@@ -98,13 +88,13 @@ def parse_list(value, valid, what):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpora", type=Path, default=Path("corpora"))
     parser.add_argument("--results", type=Path, default=Path("results"))
     parser.add_argument(
         "--methods",
         default="all",
-        help=f"comma separated; 'all' runs {', '.join(MAIN)}. Also available: {', '.join(EXTRA)}",
+        help=f"comma separated, 'all' runs {', '.join(MAIN)}",
     )
     parser.add_argument("--masking", default="original,posnoised")
     parser.add_argument(
@@ -123,7 +113,7 @@ def main():
     )
     args = parser.parse_args()
 
-    names = parse_list(args.methods, MAIN + EXTRA, "method") or MAIN
+    names = parse_list(args.methods, MAIN, "method") or MAIN
     maskings = parse_list(args.masking, None, "masking") or ["original", "posnoised"]
     topics = parse_list(args.topics, None, "topic")
     corpora = find_corpora(args.corpora, maskings, topics)
@@ -152,9 +142,9 @@ def main():
                     failed += 1
                     continue
 
-                for split, values in metrics.items():
-                    row = dict(values, topic=topic, masking=masking, model=name, run=run)
-                    save_row(row, args.results / f"{split}_runs.csv")
+                for split, path in (("train", train), ("test", test)):
+                    context = dict(topic=topic, masking=masking, model=name, run=run, split=split)
+                    save(metrics[split], path, context, args.results)
 
                 done += 1
                 test_metrics = metrics["test"]
